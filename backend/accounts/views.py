@@ -1,7 +1,9 @@
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
+from django.db import IntegrityError
 from django.http import JsonResponse
 
+from accounts.decorators import jwt_required
 from accounts.models import User
 from accounts.tokens import create_token
 from config.api import ApiError, api, parse_json_body
@@ -43,7 +45,10 @@ def register(request):
     if User.objects.filter(username__iexact=username).exists():
         raise ApiError("This username is already taken.", status=409)
 
-    user = User.objects.create_user(username=username, email=email, password=password)
+    try:
+        user = User.objects.create_user(username=username, email=email, password=password)
+    except IntegrityError:
+        raise ApiError("A user with this email or username already exists.", status=409)
     return JsonResponse({"user": user_to_dict(user)}, status=201)
 
 
@@ -61,3 +66,10 @@ def login(request):
         raise ApiError("Invalid email or password.", status=401)
 
     return JsonResponse({"token": create_token(user), "user": user_to_dict(user)})
+
+
+@api("GET")
+@jwt_required
+def me(request):
+    """Return the authenticated user's profile from the database."""
+    return JsonResponse({"user": user_to_dict(request.user)})

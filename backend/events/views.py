@@ -1,4 +1,4 @@
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.http import HttpResponse, JsonResponse
 from django.utils import timezone
 
@@ -6,7 +6,7 @@ from accounts.decorators import jwt_required, require_admin
 from config.api import ApiError, api, parse_json_body, parse_whole_number
 from events.models import Event
 from events.serializers import event_to_dict
-from events.validators import clean_event_data, parse_date_bound, parse_price
+from events.validators import VALID_CATEGORIES, clean_event_data, parse_date_bound, parse_price
 from events.services import lock_event
 
 def _code_taken(code, exclude_id=None):
@@ -25,7 +25,10 @@ def event_collection(request):
         data = clean_event_data(parse_json_body(request))
         if _code_taken(data["code"]):
             raise ApiError(f"An event with code '{data['code']}' already exists.", status=409)
-        event = Event.objects.create(**data)
+        try:
+            event = Event.objects.create(**data)
+        except IntegrityError:
+            raise ApiError(f"An event with code '{data['code']}' already exists.", status=409)
         return JsonResponse(event_to_dict(event), status=201)
 
     events = Event.objects.filter(starts_at__gt=timezone.now())
@@ -53,7 +56,10 @@ def event_detail(request, event_id):
         raise ApiError(f"An event with code '{data['code']}' already exists.", status=409)
     for field, value in data.items():
         setattr(event, field, value)
-    event.save()
+    try:
+        event.save()
+    except IntegrityError:
+        raise ApiError(f"An event with code '{event.code}' already exists.", status=409)
     return JsonResponse(event_to_dict(event))
 
 
@@ -69,7 +75,7 @@ def event_search(request):
     if params.get("venue"):
         events = events.filter(venue__icontains=params["venue"].strip())
     if params.get("category"):
-        if params["category"] not in Event.Category.values:
+        if params["category"] not in VALID_CATEGORIES:
             raise ApiError("'category' must be one of: " + ", ".join(Event.Category.values) + ".")
         events = events.filter(category=params["category"])
     if params.get("min_price"):

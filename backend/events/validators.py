@@ -7,6 +7,7 @@ from django.utils.dateparse import parse_date, parse_datetime
 from config.api import ApiError, parse_whole_number
 from events.models import Event
 
+VALID_CATEGORIES = frozenset(Event.Category.values)
 REQUIRED_FIELDS = ("code", "name", "venue", "category", "starts_at", "price", "seats_available")
 MAX_LENGTH = {"code": 30, "name": 200, "venue": 200}
 MAX_PRICE = Decimal("100000000")
@@ -77,7 +78,7 @@ def clean_event_data(data, partial=False):
     if "code" in cleaned:
         cleaned["code"] = cleaned["code"].upper()  # so 'abc' and 'ABC' count as the same code
     if "category" in data:
-        if data["category"] not in Event.Category.values:
+        if data["category"] not in VALID_CATEGORIES:
             raise ApiError("'category' must be one of: " + ", ".join(Event.Category.values) + ".")
         cleaned["category"] = data["category"]
     if "starts_at" in data:

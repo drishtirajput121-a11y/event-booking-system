@@ -18,6 +18,9 @@ class Booking(models.Model):
 
     class Meta:
         ordering = ["-booked_at", "-id"]
+        indexes = [
+            models.Index(fields=["user", "-booked_at", "-id"], name="booking_user_recent_idx"),
+        ]
 
     @property
     def can_be_cancelled(self):

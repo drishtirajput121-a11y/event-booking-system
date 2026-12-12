@@ -14,8 +14,8 @@ class Event(models.Model):
     code = models.CharField(max_length=30, unique=True)  # DB-level uniqueness guard
     name = models.CharField(max_length=200)
     venue = models.CharField(max_length=200)
-    category = models.CharField(max_length=20, choices=Category.choices)
-    starts_at = models.DateTimeField()
+    category = models.CharField(max_length=20, choices=Category.choices, db_index=True)
+    starts_at = models.DateTimeField(db_index=True)
     price = models.DecimalField(max_digits=10, decimal_places=2)
     seats_available = models.PositiveIntegerField()
 
