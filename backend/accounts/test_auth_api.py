@@ -1,10 +1,14 @@
+from unittest.mock import patch
+
+from django.db import IntegrityError
 from django.test import TestCase
 
 from accounts.models import User
-from accounts.tokens import decode_token
+from accounts.tokens import create_token, decode_token
 
 REGISTER_URL = "/api/auth/register"
 LOGIN_URL = "/api/auth/login"
+ME_URL = "/api/auth/me"
 VALID = {"username": "alice", "email": "alice@example.com", "password": "pass12345"}
 
 
@@ -57,6 +61,12 @@ class RegisterTests(TestCase):
     def test_get_not_allowed(self):
         self.assertEqual(self.client.get(REGISTER_URL).status_code, 405)
 
+    def test_race_condition_integrity_error_returns_409(self):
+        with patch.object(User.objects, "create_user", side_effect=IntegrityError("duplicate")):
+            response = self.post(VALID)
+        self.assertEqual(response.status_code, 409)
+        self.assertIn("error", response.json())
+
 
 class LoginTests(TestCase):
     def setUp(self):
@@ -89,3 +99,35 @@ class LoginTests(TestCase):
 
     def test_missing_credentials_rejected(self):
         self.assertEqual(self.post({}).status_code, 400)
+
+
+class MeTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="alice", email="alice@example.com", password="pass12345"
+        )
+
+    def test_returns_current_user_without_password(self):
+        token = create_token(self.user)
+        response = self.client.get(ME_URL, HTTP_AUTHORIZATION=f"Bearer {token}")
+        self.assertEqual(response.status_code, 200)
+        body = response.json()["user"]
+        self.assertEqual(body["username"], "alice")
+        self.assertEqual(body["email"], "alice@example.com")
+        self.assertEqual(body["role"], "user")
+        self.assertNotIn("password", body)
+
+    def test_reflects_role_updates_from_database(self):
+        token = create_token(self.user)
+        User.objects.filter(pk=self.user.pk).update(role=User.Role.ADMIN)
+        response = self.client.get(ME_URL, HTTP_AUTHORIZATION=f"Bearer {token}")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["user"]["role"], "admin")
+
+    def test_requires_authentication(self):
+        self.assertEqual(self.client.get(ME_URL).status_code, 401)
+
+    def test_post_not_allowed(self):
+        token = create_token(self.user)
+        response = self.client.post(ME_URL, HTTP_AUTHORIZATION=f"Bearer {token}")
+        self.assertEqual(response.status_code, 405)

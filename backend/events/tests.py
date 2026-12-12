@@ -1,6 +1,8 @@
 from datetime import timedelta
 from decimal import Decimal
+from unittest.mock import patch
 
+from django.db import IntegrityError
 from django.utils import timezone
 
 from accounts.api_testcase import ApiTestCase
@@ -60,6 +62,12 @@ class CreateEventTests(ApiTestCase):
     def test_duplicate_code_ignores_case(self):
         make_event(code="CON-001")
         self.assertEqual(self.create(code="con-001").status_code, 409)
+
+    def test_concurrent_duplicate_code_integrity_error_returns_409(self):
+        with patch.object(Event.objects, "create", side_effect=IntegrityError("duplicate")):
+            response = self.create()
+        self.assertEqual(response.status_code, 409)
+        self.assertIn("error", response.json())
 
     def test_missing_fields_rejected(self):
         for field in self.payload:
