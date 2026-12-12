@@ -5,7 +5,7 @@ from accounts.decorators import jwt_required, require_admin
 from accounts.models import User
 from accounts.tokens import create_token
 from config.api import ApiError, api
-
+import json
 
 @api("GET")
 @jwt_required
@@ -27,7 +27,7 @@ class JwtRequiredTests(TestCase):
     def test_valid_token_sets_request_user(self):
         response = self.get(f"Bearer {create_token(self.user)}")
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()["username"], "alice")
+        self.assertEqual(json.loads(response.content)["username"], "alice")
 
     def test_missing_header_rejected(self):
         self.assertEqual(self.get().status_code, 401)
