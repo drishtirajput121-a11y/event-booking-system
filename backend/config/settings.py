@@ -142,3 +142,4 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+JWT_EXPIRY_HOURS = 24
