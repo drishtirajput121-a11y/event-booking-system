@@ -70,9 +70,10 @@ class Command(BaseCommand):
     @transaction.atomic
     def handle(self, *args, **options):
         existing_emails = set(User.objects.values_list("email", flat=True))
+        existing_usernames = set(User.objects.values_list("username", flat=True))
         created_users = 0
         for username, email, password, role in DEMO_USERS:
-            if email in existing_emails:
+            if email in existing_emails or username in existing_usernames:
                 continue
             User.objects.create_user(username=username, email=email, password=password, role=role)
             created_users += 1
