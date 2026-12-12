@@ -7,7 +7,7 @@ from config.api import ApiError, api, parse_json_body, parse_whole_number
 from events.models import Event
 from events.serializers import event_to_dict
 from events.validators import clean_event_data, parse_date_bound, parse_price
-
+from events.services import lock_event
 
 def _code_taken(code, exclude_id=None):
     events = Event.objects.filter(code=code)
@@ -94,9 +94,7 @@ def add_seats(request, event_id):
     require_admin(request.user)
     seats = parse_whole_number(parse_json_body(request).get("seats"), "seats", 1)
     with transaction.atomic():
-        event = Event.objects.select_for_update().filter(pk=event_id).first()
-        if event is None:
-            raise ApiError("Event not found.", status=404)
+        event = lock_event(event_id)
         event.seats_available += seats
         event.save(update_fields=["seats_available"])
     return JsonResponse(event_to_dict(event))
