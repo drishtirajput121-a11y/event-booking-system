@@ -1,0 +1,62 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@keyframes shooting-star {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(-35deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(-750px, 525px, 0) rotate(-35deg);
+    opacity: 0;
+  }
+}
+
+@keyframes star-twinkle {
+  0%, 100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+.shooting-star {
+  position: absolute;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.95), rgba(147, 197, 253, 0.45), transparent);
+  border-radius: 9999px;
+  animation: shooting-star linear infinite;
+  will-change: transform, opacity;
+}
+
+.shooting-star::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -1.5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: #ffffff;
+}
+
+.twinkle-star {
+  animation: star-twinkle ease-in-out infinite;
+  will-change: opacity;
+}
+
+.light-dot-canvas {
+  background-color: #f8fafc;
+  background-image:
+    radial-gradient(circle at 12% 14%, rgba(59, 130, 246, 0.08), transparent 36%),
+    radial-gradient(circle at 88% 82%, rgba(249, 115, 22, 0.08), transparent 38%),
+    radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
+}
