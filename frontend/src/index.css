@@ -1,90 +1,90 @@
 @import "tailwindcss";
-@custom-variant dark (&:where(.dark, .dark *));
 
-@keyframes shooting-star {
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-ink-950: #06040c;
+  --color-ink-900: #0e0a18;
+  --color-ink-800: #161024;
+  --color-ink-700: #261c3d;
+  --color-ink-500: #6b6285;
+  --color-ink-300: #a99fc4;
+  --color-ink-100: #f3f0fb;
+  --color-brand-300: #b69cff;
+  --color-brand-400: #9b72f7;
+  --color-brand-500: #7c3aed;
+  --color-brand-600: #6a2bd9;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-ink-950);
+    color: var(--color-ink-100);
+  }
+  body {
+    min-height: 100vh;
+    font-family: var(--font-sans);
+    background:
+      radial-gradient(60rem 28rem at 50% -8%, rgb(124 58 237 / 0.2), transparent 70%),
+      var(--color-ink-950);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand-300);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-ink-700 bg-ink-900;
+  }
+  .field {
+    @apply w-full rounded-xl border border-ink-700 bg-ink-800 px-4 py-3 text-sm text-ink-100 outline-none transition placeholder:text-ink-500 focus:border-brand-400 focus:ring-2 focus:ring-brand-500/30;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-ink-300;
+  }
+  .alert-bad {
+    @apply rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200;
+  }
+  .alert-ok {
+    @apply rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200;
+  }
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold;
+  }
+  .fx-ransom-tile {
+    background: color-mix(in srgb, currentColor 14%, transparent);
+    animation: fx-ransom 2.8s ease-in-out infinite alternate;
+  }
+  .fx-ransom-tile:nth-child(odd) {
+    background: #ff4fd8;
+    color: #14020f;
+  }
+  .fx-ransom-tile:nth-child(3n) {
+    background: transparent;
+    outline: 1.5px dashed color-mix(in srgb, currentColor 55%, transparent);
+    color: #4ff8ff;
+  }
+  .fx-delay-0 { animation-delay: 0s; }
+  .fx-delay-1 { animation-delay: -0.5s; }
+  .fx-delay-2 { animation-delay: -1s; }
+  .fx-delay-3 { animation-delay: -1.5s; }
+  .fx-delay-4 { animation-delay: -2s; }
+  .fx-delay-5 { animation-delay: -2.5s; }
+}
+
+@keyframes fx-ransom {
   0% {
-    transform: translate3d(0, 0, 0) rotate(-35deg);
-    opacity: 0;
-  }
-  8% {
-    opacity: 1;
-  }
-  70% {
-    opacity: 0.9;
+    transform: rotate(-6deg) translateY(1.5px);
   }
   100% {
-    transform: translate3d(-780px, 545px, 0) rotate(-35deg);
-    opacity: 0;
+    transform: rotate(6deg) translateY(-1.5px);
   }
-}
-
-@keyframes star-twinkle {
-  0%, 100% {
-    opacity: 0.2;
-  }
-  50% {
-    opacity: 0.95;
-  }
-}
-
-.shooting-star {
-  position: absolute;
-  height: 2px;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.95), rgba(147, 197, 253, 0.45), transparent);
-  border-radius: 9999px;
-  animation: shooting-star linear infinite;
-  will-change: transform, opacity;
-  opacity: 0;
-}
-
-.shooting-star::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: -1.5px;
-  width: 5px;
-  height: 5px;
-  border-radius: 9999px;
-  background: #ffffff;
-}
-
-.meteor-1 { top: 8%; left: 76%; width: 140px; animation-duration: 5.5s; animation-delay: 0.4s; }
-.meteor-2 { top: 18%; left: 92%; width: 180px; animation-duration: 6.8s; animation-delay: 2.1s; }
-.meteor-3 { top: 4%; left: 54%; width: 120px; animation-duration: 7.4s; animation-delay: 4.2s; }
-.meteor-4 { top: 34%; left: 96%; width: 160px; animation-duration: 6.2s; animation-delay: 1.5s; }
-.meteor-5 { top: 26%; left: 68%; width: 110px; animation-duration: 8.1s; animation-delay: 5.6s; }
-.meteor-6 { top: 12%; left: 38%; width: 130px; animation-duration: 6.5s; animation-delay: 3.3s; }
-
-.twinkle-star {
-  position: absolute;
-  border-radius: 9999px;
-  background-color: rgba(255, 255, 255, 0.85);
-  animation: star-twinkle ease-in-out infinite;
-  will-change: opacity;
-}
-
-.twinkle-1 { top: 9%; left: 14%; width: 2px; height: 2px; animation-duration: 3.2s; animation-delay: 0.2s; }
-.twinkle-2 { top: 16%; left: 42%; width: 3px; height: 3px; animation-duration: 4.4s; animation-delay: 1.1s; }
-.twinkle-3 { top: 24%; left: 81%; width: 2px; height: 2px; animation-duration: 3.8s; animation-delay: 0.6s; }
-.twinkle-4 { top: 38%; left: 22%; width: 2px; height: 2px; animation-duration: 5.0s; animation-delay: 2.0s; }
-.twinkle-5 { top: 46%; left: 64%; width: 3px; height: 3px; animation-duration: 4.1s; animation-delay: 1.4s; }
-.twinkle-6 { top: 58%; left: 11%; width: 2px; height: 2px; animation-duration: 3.5s; animation-delay: 0.9s; }
-.twinkle-7 { top: 67%; left: 49%; width: 2px; height: 2px; animation-duration: 4.7s; animation-delay: 2.5s; }
-.twinkle-8 { top: 74%; left: 87%; width: 3px; height: 3px; animation-duration: 3.9s; animation-delay: 0.3s; }
-.twinkle-9 { top: 83%; left: 29%; width: 2px; height: 2px; animation-duration: 4.6s; animation-delay: 1.8s; }
-.twinkle-10 { top: 91%; left: 73%; width: 2px; height: 2px; animation-duration: 3.3s; animation-delay: 2.2s; }
-.twinkle-11 { top: 29%; left: 57%; width: 2px; height: 2px; animation-duration: 5.2s; animation-delay: 0.7s; }
-.twinkle-12 { top: 53%; left: 91%; width: 2px; height: 2px; animation-duration: 4.0s; animation-delay: 1.6s; }
-
-.dark-sky-canvas {
-  background: radial-gradient(ellipse at top, #111827 0%, #070911 55%, #04050a 100%);
-}
-
-.light-dot-canvas {
-  background-color: #f8fafc;
-  background-image:
-    radial-gradient(circle at 12% 14%, rgba(59, 130, 246, 0.08), transparent 36%),
-    radial-gradient(circle at 88% 82%, rgba(249, 115, 22, 0.08), transparent 38%),
-    radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 24px 24px;
 }

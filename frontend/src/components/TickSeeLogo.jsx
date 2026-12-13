@@ -1,69 +1,47 @@
-export default function TickSeeLogo({ size = "md" }) {
-  const heightClass = size === "lg" ? "h-12" : "h-9";
+import { useId } from "react";
+
+const SIZES = {
+  sm: { mark: "size-8", text: "text-xl" },
+  md: { mark: "size-10", text: "text-2xl" },
+  lg: { mark: "size-14", text: "text-4xl" },
+  xl: { mark: "size-20", text: "text-6xl" },
+};
+
+/** TickSee logo: a ticket circled by an orbit ring, followed by the wordmark. */
+export default function TickSeeLogo({ size = "md", showWordmark = true }) {
+  const gradientId = useId();
+  const { mark, text } = SIZES[size] || SIZES.md;
 
   return (
-    <div className="inline-flex items-center select-none" aria-label="TickSee">
-      <svg
-        viewBox="0 0 230 68"
-        className={`${heightClass} w-auto`}
-        role="img"
-        aria-hidden="true"
-      >
-        {/* Tilted ticket mark above "Tick" */}
-        <g transform="translate(86, 4) rotate(-32)">
-          <rect
-            x="0"
-            y="0"
-            width="24"
-            height="14"
-            rx="2.5"
-            className="fill-none stroke-[#0B1120] dark:stroke-slate-100"
-            strokeWidth="2.2"
+    <span className="inline-flex select-none items-center gap-2.5" aria-label="TickSee">
+      <svg viewBox="0 0 64 64" className={mark} aria-hidden="true">
+        <defs>
+          <linearGradient id={gradientId} x1="8" y1="8" x2="56" y2="56">
+            <stop offset="0" stopColor="#b69cff" />
+            <stop offset="1" stopColor="#7c3aed" />
+          </linearGradient>
+        </defs>
+        <ellipse
+          cx="32" cy="35" rx="29" ry="10" transform="rotate(-20 32 35)"
+          fill="none" stroke={`url(#${gradientId})`} strokeWidth="2.2" opacity="0.55"
+        />
+        <g transform="rotate(-20 32 32)">
+          <path
+            d="M12 20h40a2 2 0 0 1 2 2v5a5 5 0 0 0 0 10v5a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2v-5a5 5 0 0 0 0-10v-5a2 2 0 0 1 2-2z"
+            fill={`url(#${gradientId})`}
           />
-          <polygon
-            points="12,3 13.4,5.8 16.5,6.2 14.2,8.4 14.8,11.4 12,9.9 9.2,11.4 9.8,8.4 7.5,6.2 10.6,5.8"
-            className="fill-[#0B1120] dark:fill-slate-100"
-          />
+          <path d="M32 25l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="#0e0a18" />
         </g>
-
-        {/* "Tick" wordmark */}
-        <text
-          x="6"
-          y="50"
-          className="fill-[#0B1120] dark:fill-slate-100 font-extrabold italic"
-          fontSize="40"
-          fontFamily="Georgia, 'Times New Roman', serif"
-          letterSpacing="-1"
-        >
-          Tick
-        </text>
-
-        {/* "See" wordmark in signature orange */}
-        <text
-          x="104"
-          y="50"
-          fill="#FF4D15"
-          className="font-extrabold italic"
-          fontSize="42"
-          fontFamily="Georgia, 'Times New Roman', serif"
-          letterSpacing="-1"
-        >
-          See
-        </text>
-
-        {/* Peeking eyes inside the "ee" */}
-        <ellipse cx="163" cy="39" rx="5" ry="6.5" fill="#FFFFFF" />
-        <ellipse cx="164" cy="40" rx="2.7" ry="4" fill="#0B1120" />
-        <circle cx="165" cy="38.5" r="1" fill="#FFFFFF" />
-
-        <ellipse cx="192" cy="39" rx="5" ry="6.5" fill="#FFFFFF" />
-        <ellipse cx="193" cy="40" rx="2.7" ry="4" fill="#0B1120" />
-        <circle cx="194" cy="38.5" r="1" fill="#FFFFFF" />
-
-        {/* Accent sparks */}
-        <line x1="205" y1="20" x2="211" y2="11" stroke="#FF4D15" strokeWidth="3" strokeLinecap="round" />
-        <line x1="212" y1="27" x2="221" y2="23" stroke="#FF4D15" strokeWidth="3" strokeLinecap="round" />
+        <path
+          d="M3.5 40a29 10 0 0 0 52 -9" transform="rotate(-20 32 35)"
+          fill="none" stroke={`url(#${gradientId})`} strokeWidth="2.4" strokeLinecap="round"
+        />
       </svg>
-    </div>
+      {showWordmark && (
+        <span className={`${text} font-extrabold leading-none tracking-tight text-white`}>
+          Tick<span className="text-brand-400">See</span>
+        </span>
+      )}
+    </span>
   );
 }

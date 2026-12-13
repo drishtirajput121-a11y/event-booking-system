@@ -1,46 +1,36 @@
+const VARIANTS = {
+  primary: "bg-linear-to-r from-brand-500 to-brand-400 text-white hover:from-brand-600 hover:to-brand-500",
+  secondary: "border border-ink-700 bg-ink-800 text-ink-100 hover:border-brand-400/60 hover:bg-ink-700",
+  danger: "border border-rose-500/40 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20",
+};
+
+const SIZES = {
+  md: "h-11 px-6 text-sm",
+  sm: "h-9 px-4 text-sm",
+};
+
+/** Pill button used for every action in the app. */
 export default function ActionButton({
-  variant = "shine",
+  variant = "primary",
+  size = "md",
   type = "button",
   disabled = false,
   className = "",
   children,
   ...props
 }) {
-  if (variant === "expand") {
-    return (
-      <button
-        type={type}
-        disabled={disabled}
-        className={`group relative inline-flex h-12 items-center justify-center overflow-hidden rounded-md bg-neutral-950 px-6 font-medium text-neutral-50 border border-neutral-800 ${
-          disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"
-        } ${className}`}
-        {...props}
-      >
-        <span
-          className={`absolute h-0 w-0 rounded-full bg-blue-500 transition-all duration-300 ${
-            disabled ? "" : "group-hover:h-56 group-hover:w-32"
-          }`}
-        />
-        <span className="relative">{children}</span>
-      </button>
-    );
-  }
-
   return (
     <button
       type={type}
       disabled={disabled}
-      className={`group relative inline-flex h-12 items-center justify-center overflow-hidden rounded-md bg-neutral-950 px-6 font-medium text-neutral-200 border border-neutral-800 transition ${
-        disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer hover:scale-110"
+      className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-full font-semibold transition ${
+        SIZES[size] || SIZES.md
+      } ${VARIANTS[variant] || VARIANTS.primary} ${
+        disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
       } ${className}`}
       {...props}
     >
-      <span>{children}</span>
-      {!disabled && (
-        <div className="absolute inset-0 flex h-full w-full justify-center [transform:skew(-12deg)_translateX(-100%)] group-hover:duration-1000 group-hover:[transform:skew(-12deg)_translateX(100%)]">
-          <div className="relative h-full w-8 bg-white/20" />
-        </div>
-      )}
+      {children}
     </button>
   );
 }

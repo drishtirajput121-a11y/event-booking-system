@@ -1,11 +1,21 @@
-import { useState } from "react";
-import { CATEGORY_META, formatEventDate, formatPrice } from "../utils/formatters";
+import { useEffect, useState } from "react";
+import { CATEGORY_META, formatEventDay, formatEventTime, formatPrice } from "../utils/formatters";
 import ActionButton from "./ActionButton";
+import { EventCover } from "./Artwork";
+import Icon from "./Icons";
 
 export default function BookingModal({ event, onClose, onConfirm }) {
   const [tickets, setTickets] = useState(1);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    function handleKey(e) {
+      if (e.key === "Escape") onClose();
+    }
+    document.addEventListener("keydown", handleKey);
+    return () => document.removeEventListener("keydown", handleKey);
+  }, [onClose]);
 
   if (!event) {
     return null;
@@ -28,76 +38,68 @@ export default function BookingModal({ event, onClose, onConfirm }) {
     }
   }
 
+  const stepper =
+    "flex size-10 items-center justify-center rounded-full border border-ink-700 bg-ink-800 text-white transition hover:border-brand-400 disabled:cursor-not-allowed disabled:opacity-40";
+
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="booking-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs"
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 backdrop-blur-sm sm:items-center sm:p-4"
     >
-      <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-        <div className={`bg-gradient-to-br ${meta.bannerClass} px-6 py-5 text-white`}>
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <span className="inline-block rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-medium uppercase tracking-wider">
-                {event.code} · {meta.label}
-              </span>
-              <h2 id="booking-modal-title" className="mt-2 text-xl font-bold">
-                {event.name}
-              </h2>
-            </div>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close booking dialog"
-              className="rounded-lg bg-white/10 px-2.5 py-1 text-sm text-white hover:bg-white/20"
-            >
-              ✕
-            </button>
-          </div>
-        </div>
+      <div className="max-h-full w-full max-w-lg overflow-y-auto rounded-t-3xl border border-ink-700 bg-ink-900 sm:rounded-3xl">
+        <EventCover category={event.category} className="h-36">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close booking dialog"
+            className="absolute right-4 top-4 flex size-9 items-center justify-center rounded-full bg-black/40 text-white transition hover:bg-black/60"
+          >
+            <Icon name="close" className="size-4" />
+          </button>
+          <span className="badge absolute bottom-4 left-5 bg-black/35 text-white">
+            <Icon name={meta.icon} className="size-3.5" />
+            {meta.label} · {event.code}
+          </span>
+        </EventCover>
 
         <div className="space-y-5 p-6">
-          <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm sm:grid-cols-2 dark:border-slate-800 dark:bg-slate-950/60">
-            <div>
-              <p className="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Date & Time
+          <div>
+            <h2 id="booking-modal-title" className="text-2xl font-extrabold tracking-tight text-white">
+              {event.name}
+            </h2>
+            <div className="mt-3 space-y-1.5 text-sm text-ink-300">
+              <p className="flex items-center gap-2">
+                <Icon name="calendar" className="size-4 text-brand-300" />
+                {formatEventDay(event.starts_at)} at {formatEventTime(event.starts_at)}
               </p>
-              <p className="mt-0.5 font-medium text-slate-900 dark:text-slate-100">
-                {formatEventDate(event.starts_at)}
-              </p>
-            </div>
-            <div>
-              <p className="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Venue
-              </p>
-              <p className="mt-0.5 font-medium text-slate-900 dark:text-slate-100">
+              <p className="flex items-center gap-2">
+                <Icon name="pin" className="size-4 text-brand-300" />
                 {event.venue}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center justify-between rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+          <div className="flex items-center justify-between rounded-2xl border border-ink-700 bg-ink-800/60 p-4">
             <div>
-              <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                Select Tickets
-              </p>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                {formatPrice(event.price)} each · {event.seats_available} available
+              <p className="font-semibold text-white">Select Tickets</p>
+              <p className="text-xs text-ink-300">
+                {formatPrice(event.price)} each, {event.seats_available} available
               </p>
             </div>
-
             <div className="flex items-center gap-3">
               <button
                 type="button"
                 aria-label="Decrease tickets"
                 disabled={tickets <= 1 || submitting}
                 onClick={() => setTickets((prev) => Math.max(1, prev - 1))}
-                className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 text-base font-bold text-slate-800 disabled:opacity-40 dark:border-slate-700 dark:text-slate-100"
+                className={stepper}
               >
-                -
+                <Icon name="minus" className="size-4" />
               </button>
-              <span className="min-w-6 text-center text-base font-bold text-slate-900 dark:text-white">
+              <span aria-live="polite" className="min-w-6 text-center text-lg font-bold text-white">
                 {tickets}
               </span>
               <button
@@ -105,33 +107,23 @@ export default function BookingModal({ event, onClose, onConfirm }) {
                 aria-label="Increase tickets"
                 disabled={tickets >= maxTickets || submitting}
                 onClick={() => setTickets((prev) => Math.min(maxTickets, prev + 1))}
-                className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 text-base font-bold text-slate-800 disabled:opacity-40 dark:border-slate-700 dark:text-slate-100"
+                className={stepper}
               >
-                +
+                <Icon name="plus" className="size-4" />
               </button>
             </div>
           </div>
 
-          {error && (
-            <div
-              role="alert"
-              className="rounded-lg border border-red-300 bg-red-50 px-4 py-2.5 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-300"
-            >
-              {error}
-            </div>
-          )}
+          {error && <div role="alert" className="alert-bad">{error}</div>}
 
-          <div className="flex items-center justify-between border-t border-slate-200 pt-4 dark:border-slate-800">
+          <div className="flex items-center justify-between gap-4 border-t border-ink-700 pt-5">
             <div>
-              <p className="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Total Price
-              </p>
-              <p data-testid="booking-total" className="text-2xl font-bold text-slate-900 dark:text-white">
+              <p className="text-xs text-ink-300">Total</p>
+              <p data-testid="booking-total" className="text-2xl font-extrabold text-white">
                 {formatPrice(totalAmount)}
               </p>
             </div>
-
-            <ActionButton variant="expand" disabled={submitting} onClick={handleConfirm}>
+            <ActionButton disabled={submitting} onClick={handleConfirm}>
               {submitting ? "Booking..." : "Confirm Booking"}
             </ActionButton>
           </div>

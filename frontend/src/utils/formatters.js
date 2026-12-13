@@ -1,52 +1,58 @@
 export const CATEGORY_OPTIONS = [
-  { value: "", label: "All" },
-  { value: "concert", label: "Concert" },
-  { value: "conference", label: "Conference" },
-  { value: "sports", label: "Sports" },
-  { value: "theatre", label: "Theatre" },
+  { value: "", label: "All", icon: "grid" },
+  { value: "concert", label: "Concert", icon: "music" },
+  { value: "conference", label: "Conference", icon: "talk" },
+  { value: "sports", label: "Sports", icon: "trophy" },
+  { value: "theatre", label: "Theatre", icon: "star" },
 ];
 
+/** Cover gradient and icon used for each event category (events have no photos). */
 export const CATEGORY_META = {
-  concert: {
-    label: "Concert",
-    bannerClass: "from-indigo-950 via-slate-900 to-neutral-950",
-    badgeClass: "bg-indigo-500/15 text-indigo-700 border-indigo-300 dark:text-indigo-300 dark:border-indigo-700/60",
-  },
-  conference: {
-    label: "Conference",
-    bannerClass: "from-sky-950 via-slate-900 to-neutral-950",
-    badgeClass: "bg-sky-500/15 text-sky-700 border-sky-300 dark:text-sky-300 dark:border-sky-700/60",
-  },
-  sports: {
-    label: "Sports",
-    bannerClass: "from-emerald-950 via-slate-900 to-neutral-950",
-    badgeClass: "bg-emerald-500/15 text-emerald-700 border-emerald-300 dark:text-emerald-300 dark:border-emerald-700/60",
-  },
-  theatre: {
-    label: "Theatre",
-    bannerClass: "from-orange-950 via-slate-900 to-neutral-950",
-    badgeClass: "bg-orange-500/15 text-orange-700 border-orange-300 dark:text-orange-300 dark:border-orange-700/60",
-  },
+  concert: { label: "Concert", icon: "music", cover: "from-violet-600 via-purple-800 to-ink-900" },
+  conference: { label: "Conference", icon: "talk", cover: "from-indigo-600 via-blue-900 to-ink-900" },
+  sports: { label: "Sports", icon: "trophy", cover: "from-teal-600 via-emerald-900 to-ink-900" },
+  theatre: { label: "Theatre", icon: "star", cover: "from-rose-600 via-fuchsia-900 to-ink-900" },
 };
 
-const DATE_FORMATTER = new Intl.DateTimeFormat("en-US", {
-  weekday: "short",
-  month: "short",
-  day: "numeric",
-  year: "numeric",
-  hour: "numeric",
-  minute: "2-digit",
+const DAY = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" });
+const TIME = new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit", hour12: true });
+const FULL = new Intl.DateTimeFormat("en-IN", {
+  weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true,
 });
 
-export function formatEventDate(isoString) {
-  const parsed = new Date(isoString);
-  if (Number.isNaN(parsed.getTime())) {
-    return isoString;
-  }
-  return DATE_FORMATTER.format(parsed);
+function parse(iso) {
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+export function formatEventDate(iso) {
+  const date = parse(iso);
+  return date ? FULL.format(date) : iso;
+}
+
+export function formatEventDay(iso) {
+  const date = parse(iso);
+  return date ? DAY.format(date) : iso;
+}
+
+export function formatEventTime(iso) {
+  const date = parse(iso);
+  return date ? TIME.format(date).toUpperCase() : "";
+}
+
+/** Day and month pieces for the date block on booking tickets. */
+export function dateParts(iso) {
+  const date = parse(iso);
+  if (!date) return { day: "-", month: "" };
+  return {
+    day: String(date.getDate()),
+    month: date.toLocaleString("en-IN", { month: "short" }),
+  };
 }
 
 export function formatPrice(amount) {
-  const numeric = Number(amount);
-  return Number.isFinite(numeric) ? `$${numeric.toFixed(2)}` : `$${amount}`;
+  const value = Number(amount);
+  if (!Number.isFinite(value)) return `₹${amount}`;
+  const digits = Number.isInteger(value) ? 0 : 2;
+  return `₹${value.toLocaleString("en-IN", { minimumFractionDigits: digits, maximumFractionDigits: 2 })}`;
 }

@@ -4,19 +4,23 @@ import AdminPanel from "./components/AdminPanel";
 import AuthView from "./components/AuthView";
 import EventsDashboard from "./components/EventsDashboard";
 import MyBookingsView from "./components/MyBookingsView";
-import ThemeBackground from "./components/ThemeBackground";
+import Icon from "./components/Icons";
+import UserMenu from "./components/UserMenu";
 import TickSeeLogo from "./components/TickSeeLogo";
 
 const TOKEN_KEY = "ticksee_token";
 const USER_KEY = "ticksee_user";
-const THEME_KEY = "ticksee_theme";
+const NAV_ITEMS = [
+  { id: "discover", label: "Home", icon: "home" },
+  { id: "bookings", label: "My Bookings", icon: "ticket" },
+  { id: "admin", label: "Admin", icon: "shield", adminOnly: true },
+];
 
 function hasActiveFilters(filters) {
   return Object.values(filters).some((value) => String(value || "").trim() !== "");
 }
 
 export default function App() {
-  const [theme, setTheme] = useState(() => localStorage.getItem(THEME_KEY) || "dark");
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY) || "");
   const [user, setUser] = useState(() => {
     try {
@@ -35,14 +39,10 @@ export default function App() {
   const [toast, setToast] = useState("");
 
   useEffect(() => {
-    const root = document.documentElement;
-    if (theme === "dark") {
-      root.classList.add("dark");
-    } else {
-      root.classList.remove("dark");
-    }
-    localStorage.setItem(THEME_KEY, theme);
-  }, [theme]);
+    if (!toast) return undefined;
+    const timer = setTimeout(() => setToast(""), 4500);
+    return () => clearTimeout(timer);
+  }, [toast]);
 
   const logout = useCallback(() => {
     localStorage.removeItem(TOKEN_KEY);
@@ -196,96 +196,57 @@ export default function App() {
   }
 
   const isAdmin = user?.role === "admin";
+  const navItems = NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin);
+  const confirmedCount = bookings.filter((item) => item.status === "confirmed").length;
 
   return (
-    <div className="min-h-screen text-slate-900 transition-colors dark:text-slate-100">
-      <ThemeBackground theme={theme} />
+    <div className="min-h-screen">
+      {user && (
+        <header className="sticky top-0 z-30 border-b border-ink-700/70 bg-ink-950/80 backdrop-blur-xl">
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
+            <button type="button" onClick={() => setTab("discover")} aria-label="TickSee home">
+              <TickSeeLogo size="sm" />
+            </button>
 
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/80 backdrop-blur-md dark:border-slate-800 dark:bg-slate-950/80">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-          <button
-            type="button"
-            onClick={() => setTab("discover")}
-            className="text-left focus:outline-none"
-          >
-            <TickSeeLogo />
-          </button>
-
-          {user && (
-            <nav aria-label="Primary" className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setTab("discover")}
-                className={`rounded-lg px-3 py-1.5 text-sm font-medium transition ${
-                  tab === "discover"
-                    ? "bg-neutral-950 text-white dark:bg-white dark:text-neutral-950"
-                    : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
-                }`}
-              >
-                Discover
-              </button>
-              <button
-                type="button"
-                onClick={() => setTab("bookings")}
-                className={`rounded-lg px-3 py-1.5 text-sm font-medium transition ${
-                  tab === "bookings"
-                    ? "bg-neutral-950 text-white dark:bg-white dark:text-neutral-950"
-                    : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
-                }`}
-              >
-                My Bookings ({bookings.length})
-              </button>
-              {isAdmin && (
+            <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
+              {navItems.map((item) => (
                 <button
+                  key={item.id}
                   type="button"
-                  onClick={() => setTab("admin")}
-                  className={`rounded-lg px-3 py-1.5 text-sm font-medium transition ${
-                    tab === "admin"
-                      ? "bg-neutral-950 text-white dark:bg-white dark:text-neutral-950"
-                      : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                  onClick={() => setTab(item.id)}
+                  aria-current={tab === item.id ? "page" : undefined}
+                  className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ${
+                    tab === item.id ? "bg-brand-500/15 text-brand-300" : "text-ink-300 hover:text-white"
                   }`}
                 >
-                  Admin Studio
+                  <Icon name={item.icon} className="size-4" />
+                  {item.label}
+                  {item.id === "bookings" && confirmedCount > 0 && (
+                    <span className="rounded-full bg-brand-500 px-1.5 text-xs text-white">{confirmedCount}</span>
+                  )}
                 </button>
-              )}
+              ))}
             </nav>
-          )}
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setTheme((prev) => (prev === "dark" ? "light" : "dark"))}
-              className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-            >
-              {theme === "dark" ? "Light Mode" : "Dark Mode"}
-            </button>
-
-            {user && (
-              <button
-                type="button"
-                onClick={logout}
-                className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-              >
-                Logout
-              </button>
-            )}
+            <UserMenu user={user} onLogout={logout} />
           </div>
+        </header>
+      )}
+
+      {toast && (
+        <div
+          role="status"
+          className="fixed inset-x-4 top-20 z-50 mx-auto flex max-w-md items-center gap-3 rounded-2xl border border-emerald-500/30 bg-ink-900 px-4 py-3 text-sm font-medium text-emerald-200 shadow-2xl shadow-black/60"
+        >
+          <Icon name="check" className="size-5 shrink-0 text-emerald-400" />
+          <span className="flex-1">{toast}</span>
+          <button type="button" onClick={() => setToast("")} aria-label="Dismiss message" className="text-ink-300 hover:text-white">
+            <Icon name="close" className="size-4" />
+          </button>
         </div>
-      </header>
+      )}
 
-      <main className="mx-auto max-w-6xl px-4 py-8">
-        {toast && (
-          <div
-            role="status"
-            className="mb-6 flex items-center justify-between rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/60 dark:text-emerald-200"
-          >
-            <span>{toast}</span>
-            <button type="button" onClick={() => setToast("")} className="text-xs underline">
-              Dismiss
-            </button>
-          </div>
-        )}
-
+      <main className={user ? "mx-auto max-w-6xl px-5 pb-28 pt-8 md:pb-12" : ""}>
         {!user ? (
           <AuthView onLogin={handleLogin} onRegister={handleRegister} />
         ) : tab === "bookings" ? (
@@ -293,6 +254,7 @@ export default function App() {
             bookings={bookings}
             loading={loadingBookings}
             onCancel={handleCancelBooking}
+            onBrowse={() => setTab("discover")}
           />
         ) : tab === "admin" && isAdmin ? (
           <AdminPanel
@@ -312,6 +274,28 @@ export default function App() {
           />
         )}
       </main>
+
+      {user && (
+        <nav
+          aria-label="Mobile"
+          className="fixed inset-x-0 bottom-0 z-30 flex justify-around border-t border-ink-700/70 bg-ink-950/90 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-xl md:hidden"
+        >
+          {navItems.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setTab(item.id)}
+              aria-current={tab === item.id ? "page" : undefined}
+              className={`flex flex-1 flex-col items-center gap-1 rounded-xl py-1.5 text-xs font-semibold transition ${
+                tab === item.id ? "text-brand-300" : "text-ink-500"
+              }`}
+            >
+              <Icon name={item.icon} className="size-6" />
+              {item.label}
+            </button>
+          ))}
+        </nav>
+      )}
     </div>
   );
 }

@@ -113,7 +113,7 @@ describe("EventsDashboard", () => {
     await user.click(within(dialog).getByRole("button", { name: /increase tickets/i }));
     await user.click(within(dialog).getByRole("button", { name: /increase tickets/i }));
 
-    expect(within(dialog).getByTestId("booking-total")).toHaveTextContent("$225.00");
+    expect(within(dialog).getByTestId("booking-total")).toHaveTextContent("₹225");
 
     await user.click(within(dialog).getByRole("button", { name: /confirm booking/i }));
     expect(onBook).toHaveBeenCalledWith(1, 3);

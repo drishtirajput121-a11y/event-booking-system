@@ -1,12 +1,24 @@
 import { useState } from "react";
+import authBgGif from "../../../images/gif.gif";
 import ActionButton from "./ActionButton";
+import { StageArt } from "./Artwork";
+import Icon from "./Icons";
 import TickSeeLogo from "./TickSeeLogo";
+
+const ENJOY_LETTERS = "Enjoy.".split("");
+
+const HIGHLIGHTS = [
+  { icon: "bolt", text: "Instant confirmation with live seat counts" },
+  { icon: "ticket", text: "Concerts, conferences, sports and theatre in one place" },
+  { icon: "check", text: "Cancel any booking before the event starts" },
+];
 
 export default function AuthView({ onLogin, onRegister }) {
   const [mode, setMode] = useState("login");
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -41,155 +53,132 @@ export default function AuthView({ onLogin, onRegister }) {
     }
   }
 
+  const tabClass = (active) =>
+    `flex-1 rounded-full py-2.5 text-sm font-semibold transition ${
+      active ? "bg-brand-500 text-white" : "text-ink-300 hover:text-white"
+    }`;
+
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-5rem)] max-w-5xl flex-col justify-center px-4 py-10 lg:grid lg:grid-cols-12 lg:items-center lg:gap-12">
-      {/* Left Hero Column */}
-      <div className="mb-10 lg:col-span-6 lg:mb-0">
-        <TickSeeLogo size="lg" />
-        <p className="mt-4 text-xl font-semibold tracking-tight text-slate-800 dark:text-slate-100">
-          Book. Attend. Enjoy.
-        </p>
-        <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-          Discover live concerts, conferences, sports matches, and theatre shows. Reserve seats
-          instantly with real-time availability and hassle-free cancellation.
-        </p>
-
-        <div className="mt-8 grid max-w-md grid-cols-3 gap-3 text-center">
-          <div className="rounded-xl border border-slate-200 bg-white/80 p-3 dark:border-slate-800 dark:bg-slate-900/70">
-            <p className="text-lg font-bold text-slate-900 dark:text-white">Live</p>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Seat Locking</p>
-          </div>
-          <div className="rounded-xl border border-slate-200 bg-white/80 p-3 dark:border-slate-800 dark:bg-slate-900/70">
-            <p className="text-lg font-bold text-slate-900 dark:text-white">4</p>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Categories</p>
-          </div>
-          <div className="rounded-xl border border-slate-200 bg-white/80 p-3 dark:border-slate-800 dark:bg-slate-900/70">
-            <p className="text-lg font-bold text-slate-900 dark:text-white">JWT</p>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Secured API</p>
-          </div>
-        </div>
+    <div className="relative isolate grid min-h-screen w-full lg:grid-cols-2">
+      <div aria-hidden="true" className="fixed inset-0 -z-10 overflow-hidden">
+        <img src={authBgGif} alt="" className="h-full w-full scale-105 object-cover blur-xs" />
+        <div className="absolute inset-0 bg-ink-950/35" />
       </div>
-
-      {/* Right Auth Card */}
-      <div className="lg:col-span-6">
-        <div className="rounded-2xl border border-slate-200 bg-white/90 p-6 shadow-sm backdrop-blur-md sm:p-8 dark:border-slate-800 dark:bg-slate-900/85">
-          <div className="mb-6 flex rounded-lg border border-slate-200 bg-slate-100 p-1 dark:border-slate-800 dark:bg-slate-950/70">
-            <button
-              type="button"
-              onClick={() => switchMode("login")}
-              className={`flex-1 rounded-md py-2 text-sm font-medium transition ${
-                !isRegister
-                  ? "bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white"
-                  : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-              }`}
-            >
-              Log In
-            </button>
-            <button
-              type="button"
-              onClick={() => switchMode("register")}
-              className={`flex-1 rounded-md py-2 text-sm font-medium transition ${
-                isRegister
-                  ? "bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-white"
-                  : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-              }`}
-            >
-              Create Account
-            </button>
-          </div>
-
-          {error && (
-            <div
-              role="alert"
-              className="mb-4 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-300"
-            >
-              {error}
-            </div>
-          )}
-
-          {notice && (
-            <div
-              role="status"
-              className="mb-4 rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300"
-            >
-              {notice}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {isRegister && (
-              <div>
-                <label
-                  htmlFor="auth-username"
-                  className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-600 dark:text-slate-400"
+      <section className="relative flex flex-col justify-center overflow-hidden border-b border-white/15 bg-ink-950/45 px-6 py-12 backdrop-blur-xl lg:min-h-screen lg:border-b-0 lg:border-r lg:border-white/15 lg:px-14 lg:py-16">
+        <StageArt className="absolute inset-0 hidden h-full w-full lg:block" />
+        <div className="relative mx-auto w-full max-w-xl">
+          <TickSeeLogo size="lg" />
+          <h1 className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 text-4xl font-extrabold tracking-tight text-white lg:text-[2.6rem] xl:text-5xl">
+            <span>Book. Attend.{" "}</span>
+            <span className="inline-flex gap-1 font-mono text-2xl font-semibold leading-none sm:text-3xl">
+              {ENJOY_LETTERS.map((char, idx) => (
+                <b
+                  key={`enjoy-${idx}`}
+                  className={`fx-ransom-tile grid place-items-center rounded-[3px] px-[0.3em] py-[0.28em] font-semibold fx-delay-${idx % 6}`}
                 >
-                  Username
-                </label>
-                <input
-                  id="auth-username"
-                  type="text"
-                  required
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  placeholder="drishti"
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-                />
-              </div>
-            )}
+                  {char}
+                </b>
+              ))}
+            </span>
+          </h1>
+          <p className="mt-5 max-w-md text-base leading-relaxed text-ink-300">
+            Find your next live event, pick your tickets and get a confirmed booking in seconds.
+          </p>
+          <ul className="mt-8 hidden max-w-md space-y-3 lg:block">
+            {HIGHLIGHTS.map((item) => (
+              <li key={item.text} className="flex items-center gap-3 text-sm text-ink-100">
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-500/20 text-brand-300">
+                  <Icon name={item.icon} className="size-4" />
+                </span>
+                {item.text}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
+      <div className="flex items-center justify-center px-5 py-10 sm:px-10 lg:px-14">
+        <section className="w-full max-w-md rounded-2xl border border-white/15 bg-ink-950/50 p-6 backdrop-blur-xl sm:p-8">
+        <h2 className="text-2xl font-bold text-white">{isRegister ? "Create your account" : "Welcome back"}</h2>
+        <p className="mt-1 text-sm text-ink-300">
+          {isRegister ? "It takes less than a minute." : "Log in to book tickets and manage your bookings."}
+        </p>
+
+        <div className="mt-6 flex rounded-full border border-ink-700 bg-ink-800 p-1">
+          <button type="button" onClick={() => switchMode("login")} className={tabClass(!isRegister)}>
+            Log In
+          </button>
+          <button type="button" onClick={() => switchMode("register")} className={tabClass(isRegister)}>
+            Create Account
+          </button>
+        </div>
+
+        <div className="mt-5 space-y-3">
+          {error && <div role="alert" className="alert-bad">{error}</div>}
+          {notice && <div role="status" className="alert-ok">{notice}</div>}
+        </div>
+
+        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+          {isRegister && (
             <div>
-              <label
-                htmlFor="auth-email"
-                className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-600 dark:text-slate-400"
-              >
-                Email
-              </label>
+              <label htmlFor="auth-username" className="label">Username</label>
               <input
-                id="auth-email"
-                type="email"
+                id="auth-username"
+                type="text"
                 required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                autoComplete="username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="yourname"
+                className="field"
               />
             </div>
+          )}
 
-            <div>
-              <label
-                htmlFor="auth-password"
-                className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-600 dark:text-slate-400"
-              >
-                Password
-              </label>
+          <div>
+            <label htmlFor="auth-email" className="label">Email</label>
+            <input
+              id="auth-email"
+              type="email"
+              required
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              className="field"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="auth-password" className="label">Password</label>
+            <div className="relative">
               <input
                 id="auth-password"
-                type="password"
+                type={showPassword ? "text" : "password"}
                 required
                 minLength={8}
+                autoComplete={isRegister ? "new-password" : "current-password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="At least 8 characters"
-                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                className="field pr-16"
               />
-            </div>
-
-            <div className="pt-2">
-              <ActionButton
-                type="submit"
-                variant={isRegister ? "expand" : "shine"}
-                disabled={submitting}
-                className="w-full"
+              <button
+                type="button"
+                aria-pressed={showPassword}
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute inset-y-0 right-4 text-xs font-semibold text-brand-300 hover:text-white"
               >
-                {submitting
-                  ? "Please wait..."
-                  : isRegister
-                    ? "Register"
-                    : "Sign In"}
-              </ActionButton>
+                {showPassword ? "Hide" : "Show"}
+              </button>
             </div>
-          </form>
-        </div>
+          </div>
+
+          <ActionButton type="submit" disabled={submitting} className="mt-2 w-full">
+            {submitting ? "Please wait..." : isRegister ? "Register" : "Sign In"}
+          </ActionButton>
+        </form>
+        </section>
       </div>
     </div>
   );
