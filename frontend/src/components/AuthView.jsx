@@ -69,8 +69,9 @@ export default function AuthView({ onLogin, onRegister }) {
         <div className="relative mx-auto w-full max-w-xl">
           <TickSeeLogo size="lg" />
           <h1 className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 text-4xl font-extrabold tracking-tight text-white lg:text-[2.6rem] xl:text-5xl">
-            <span>Book. Attend.{" "}</span>
-            <span className="inline-flex gap-1 font-mono text-2xl font-semibold leading-none sm:text-3xl">
+            <span className="sr-only">Book. Attend. Enjoy.</span>
+            <span aria-hidden="true">Book. Attend.{" "}</span>
+            <span aria-hidden="true" className="inline-flex gap-1 font-mono text-2xl font-semibold leading-none sm:text-3xl">
               {ENJOY_LETTERS.map((char, idx) => (
                 <b
                   key={`enjoy-${idx}`}
