@@ -192,13 +192,6 @@ npm run build
 
 ### Events Dashboard & Search
 ![TickSee Upcoming Events Dashboard](./screenshots/events-dashboard.png)
-
-### Backend Test Coverage (98%)
-![Backend Coverage Report](./screenshots/backend-coverage.png)
-
-### Frontend Vitest Suite & Vite Build
-![Frontend Tests & Production Build](./screenshots/frontend-tests.png)
-
 ---
 
 ## My AI Usage
